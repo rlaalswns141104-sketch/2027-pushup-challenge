@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 PUSHUP CHALLENGE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101210;color:white;
+ font-family:Arial,sans-serif;padding:25px;
+}
+main{max-width:650px;margin:35px auto}
+h1{font-size:38px;line-height:1.2}
+.green{color:#a5ff3f}
+.card{
+ background:#1c211c;border:1px solid #343d32;
+ border-radius:18px;padding:22px;margin:18px 0;
+}
+.number{font-size:48px;font-weight:bold;color:#a5ff3f}
+button{
+ background:#a5ff3f;color:#111;border:0;
+ border-radius:12px;padding:14px 20px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{height:13px;background:#343d32;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:#a5ff3f}
+small{color:#aeb5aa}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.day{
+ padding:10px 3px;text-align:center;
+ background:#2a3029;border-radius:8px;font-size:13px;
+}
+.done{background:#a5ff3f;color:#111;font-weight:bold}
+.today{outline:2px solid white}
+</style>
+</head>
+<body>
+<main>
+ <small class="green">YOUR YEAR. YOUR CHALLENGE.</small>
+ <h1>2027<br><span class="green">PUSHUP</span><br>CHALLENGE</h1>
+ <p>매일 20개, 1년 동안 꾸준하게!</p>
+
+ <div class="card">
+  <small>YEARLY PROGRESS</small>
+  <div class="number" id="total">0</div>
+  <p>목표 7,300개 중 달성</p>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <p id="percent">0%</p>
+ </div>
+
+ <div class="card">
+  <small>TODAY'S CHALLENGE</small>
+  <h2>오늘의 푸쉬업</h2>
+  <div class="number">20개</div>
+  <p id="status">오늘도 도전해 보자!</p>
+  <button id="check" onclick="toggle()">오늘 완료 체크 ✓</button>
+ </div>
+
+ <div class="card">
+  <h2>2027 기록 달력</h2>
+  <p><small>완료한 날은 초록색으로 표시돼.</small></p>
+  <div id="days"></div>
+ </div>
+ <p style="text-align:center;color:#888">ONE DAY AT A TIME. KEEP GOING.</p>
+</main>
+<script>
+const key="pushup2027";
+let records=JSON.parse(localStorage.getItem(key)||"[]");
+const today=new Date();
+const date=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+function toggle(){
+ if(!date.startsWith("2027"))return;
+ records=records.includes(date)?records.filter(x=>x!==date):[...records,date];
+ localStorage.setItem(key,JSON.stringify(records));
+ render();
+}
+function render(){
+ const count=records.length;
+ document.getElementById("total").textContent=(count*20).toLocaleString()+"개";
+ document.getElementById("progress").style.width=Math.min(count/365*100,100)+"%";
+ document.getElementById("percent").textContent=(count/365*100).toFixed(1)+"%";
+ const done=records.includes(date);
+ document.getElementById("status").textContent=done?"오늘 챌린지 완료! 정말 멋져! 🎉":"아직 완료하지 않았어. 화이팅!";
+ document.getElementById("check").textContent=done?"완료 취소":"오늘 완료 체크 ✓";
+ document.getElementById("check").disabled=!date.startsWith("2027");
+ const days=document.getElementById("days");
+ days.innerHTML="";
+ for(let i=1;i<=365;i++){
+  const d=new Date(2027,0,i);
+  const s="2027-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const el=document.createElement("div");
+  el.className="day"+(records.includes(s)?" done":"")+(s===date?" today":"");
+  el.textContent=(d.getMonth()+1)+"/"+d.getDate();
+  days.appendChild(el);
+ }
+}
+render();
+</script>
+</body>
+</html>
